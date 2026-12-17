@@ -91,6 +91,14 @@
         container.classList.add('reveal', 'visible');
     }
 
+    /* Show freshly rendered .reveal cards (script.js only observes cards present at page load) */
+    function revealNew(container) {
+        container.querySelectorAll('.reveal').forEach(function (el) {
+            var delay = parseInt(el.getAttribute('data-delay'), 10) || 0;
+            setTimeout(function () { el.classList.add('in-view'); }, delay);
+        });
+    }
+
     /* =========================================================
        RENDER SERVICES — replaces .services-grid content
        ========================================================= */
@@ -121,6 +129,7 @@
         }).join('');
 
         container.innerHTML = html;
+        revealNew(container);
     }
 
     /* =========================================================
@@ -150,6 +159,7 @@
         }).join('');
 
         container.innerHTML = html;
+        revealNew(container);
     }
 
     /* =========================================================
