@@ -1,505 +1,299 @@
 /* =========================================================
-   HANAN PORTFOLIO - DYNAMIC DATA LOADER v3
-   Smart Auto-Detect — No HTML editing required
+   ABDUL HANAN — PORTFOLIO v2 · Google Sheet data loader
+   ---------------------------------------------------------
+   Loads content from the Google Sheet admin (Apps Script)
+   and updates the page. If the Sheet is unreachable or a
+   section is empty, the content written in index.html stays.
 
-   - Detects existing hardcoded sections by their class names
-   - Replaces inner content with data from Google Sheet
-   - Falls back to hardcoded content if Sheet has no data
-   - Matches existing HTML structure (preserves styling)
-
-   USAGE: Just add ONE script tag before </body>:
-   <script src="JS/portfolio.js"></script>
+   - Settings, Skills, Services, Awards, What's New and
+     Testimonials: the Sheet REPLACES the HTML content.
+   - Projects: the Sheet is MERGED with the HTML cards by
+     title (Sheet values win, HTML-only projects stay).
+   - Every card added here is revealed via AH.reveal(), so
+     cards never stay invisible.
    ========================================================= */
-
 (function () {
-    'use strict';
+  'use strict';
 
-    var API_URL = 'https://script.google.com/macros/s/AKfycbx2sQwvMTOCeNdiE255oLaoqXUHvdsKrcn423nUIqrwqRtcWTdUL6LPm9VJjVz4M6dE/exec';
-    var CACHE_KEY = 'hanan_portfolio_cache';
-    var CACHE_DURATION = 2 * 60 * 1000; /* 2 minutes */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbx2sQwvMTOCeNdiE255oLaoqXUHvdsKrcn423nUIqrwqRtcWTdUL6LPm9VJjVz4M6dE/exec';
+  var CACHE_KEY = 'ah_portfolio_v2';
+  var CACHE_MS = 2 * 60 * 1000;
 
-    function esc(str) {
-        if (str === null || str === undefined) return '';
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  var AH = window.AH = window.AH || {};
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  function esc(v) {
+    if (v === null || v === undefined) return '';
+    return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function safeUrl(u) {
+    u = String(u || '').trim();
+    return /^(https?:|mailto:|tel:|#)/i.test(u) ? u : '';
+  }
+  function safeColor(c) {
+    c = String(c || '').trim();
+    return /^#[0-9a-f]{3,8}$/i.test(c) ? c : '';
+  }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function dedupe(items, field) {
+    var seen = {};
+    return (items || []).filter(function (it) {
+      var k = norm(it[field]);
+      if (!k || seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+  }
+  function visible(items) { return (items || []).filter(function (i) { return String(i.visible || 'yes').toLowerCase() !== 'no'; }); }
+  function byOrder(a, b) { return (parseInt(a.orderNum, 10) || 99) - (parseInt(b.orderNum, 10) || 99); }
+  function icon(name, fallback) {
+    name = String(name || fallback || 'fa-code').trim();
+    if (!/^fa-[a-z0-9-]+$/i.test(name)) name = fallback || 'fa-code';
+    var brands = ['wordpress', 'shopify', 'html5', 'css3', 'js', 'bootstrap', 'php', 'github', 'git-alt', 'linkedin', 'youtube', 'whatsapp', 'facebook', 'instagram', 'twitter', 'figma', 'node', 'react', 'elementor', 'google'];
+    for (var i = 0; i < brands.length; i++) if (name.indexOf(brands[i]) !== -1) return 'fa-brands ' + name;
+    return 'fa-solid ' + name;
+  }
+  function initials(name) {
+    var w = String(name || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/);
+    return ((w[0] || '')[0] || '') + ((w[1] || '')[0] || (w[0] || '')[1] || '');
+  }
+  function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+  function done(container) { if (container && AH.reveal) AH.reveal(container); }
+
+  /* ---------- Settings ---------- */
+  function applySettings(s) {
+    AH.settings = s;
+    $$('[data-set]').forEach(function (el) {
+      var v = s[el.getAttribute('data-set')];
+      if (v !== undefined && v !== null && String(v).trim() !== '') el.textContent = v;
+    });
+    if (s.hero_cta_link && safeUrl(s.hero_cta_link)) $$('[data-set-link="hero_cta_link"]').forEach(function (a) { a.setAttribute('href', safeUrl(s.hero_cta_link)); });
+
+    $$('[data-key]').forEach(function (el) {
+      var v = parseInt(s[el.getAttribute('data-key')], 10);
+      if (!isNaN(v) && AH.setCount) AH.setCount(el, v);
+    });
+
+    ['github', 'linkedin', 'youtube', 'twitter', 'instagram', 'facebook'].forEach(function (p) {
+      var url = safeUrl(s['social_' + p]);
+      if (!url) return;
+      $$('[data-social="' + p + '"]').forEach(function (a) { a.setAttribute('href', url); });
+    });
+
+    if (s.contact_whatsapp) {
+      var wa = String(s.contact_whatsapp).replace(/\D/g, '');
+      if (wa) {
+        if (AH.config) AH.config.whatsapp = wa;
+        $$('[data-wa]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').replace(/wa\.me\/\d+/, 'wa.me/' + wa)); });
+      }
     }
+    if (s.contact_email) $$('[data-mail]').forEach(function (a) { a.setAttribute('href', 'mailto:' + String(s.contact_email).trim()); });
+    if (s.contact_phone) $$('[data-tel]').forEach(function (a) { a.setAttribute('href', 'tel:' + String(s.contact_phone).replace(/[^\d+]/g, '')); });
 
-    function getCache() {
-        try {
-            var raw = localStorage.getItem(CACHE_KEY);
-            if (!raw) return null;
-            var c = JSON.parse(raw);
-            if (Date.now() - c.timestamp > CACHE_DURATION) return null;
-            return c.data;
-        } catch (e) { return null; }
+    if (s.contact_availability) {
+      var off = String(s.contact_availability).toLowerCase() !== 'available';
+      $$('.pill').forEach(function (p) { p.classList.toggle('busy', off); });
+      $$('.status-text').forEach(function (t) { t.textContent = off ? 'Not accepting new projects' : 'Available for new projects'; });
     }
+  }
 
-    function setCache(d) {
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ data: d, timestamp: Date.now() })); } catch (e) {}
-    }
+  /* ---------- Section visibility ---------- */
+  var SECTION_IDS = { hero: 'home', about: 'about', skills: 'skills', services: 'services', projects: 'portfolio', testimonials: 'testimonials', education: 'experience', achievements: 'achievements', whatsnew: 'whatsnew', faq: 'faq', contact: 'contact' };
+  function applyVisibility(v) {
+    Object.keys(v || {}).forEach(function (k) {
+      var id = SECTION_IDS[k.replace('section_', '')];
+      var el = id && document.getElementById(id);
+      if (el) el.style.display = String(v[k]).toLowerCase() === 'off' ? 'none' : '';
+    });
+  }
 
-    function dedupe(items, nameField) {
-        var seen = {};
-        return items.filter(function (item) {
-            var key = (item[nameField] || '').toLowerCase().trim();
-            if (!key) return false;
-            if (seen[key]) return false;
-            seen[key] = true;
-            return true;
-        });
-    }
+  /* ---------- Skills ---------- */
+  function renderSkills(items) {
+    items = dedupe(items, 'name');
+    var box = $('#skillBars');
+    if (!items.length || !box) return;
+    items.sort(function (a, b) { return (parseInt(b.percent, 10) || 0) - (parseInt(a.percent, 10) || 0); });
+    box.innerHTML = items.map(function (s) {
+      var p = Math.max(0, Math.min(100, parseInt(s.percent, 10) || 50));
+      return '<div class="skill" data-percent="' + p + '"><div class="skill-top"><span><i class="' + icon(s.icon, 'fa-code') + '"></i> ' + esc(s.name) + '</span><span>' + p + '%</span></div><div class="bar"><span></span></div></div>';
+    }).join('');
+    if (AH.refreshBars) AH.refreshBars(box);
+  }
 
-    function getIconClass(icon) {
-        if (!icon) return 'fa-solid fa-code';
-        if (icon.indexOf('fa-') !== 0) return icon;
-        /* Brand icons */
-        var brands = ['wordpress', 'shopify', 'html5', 'css3-alt', 'js', 'bootstrap', 'php', 'github', 'git-alt', 'linkedin', 'youtube', 'whatsapp', 'facebook', 'instagram', 'twitter', 'figma', 'node', 'react'];
-        for (var i = 0; i < brands.length; i++) {
-            if (icon.indexOf(brands[i]) !== -1) return 'fa-brands ' + icon;
-        }
-        return 'fa-solid ' + icon;
-    }
+  /* ---------- Services ---------- */
+  function renderServices(items) {
+    items = dedupe(visible(items), 'title').sort(byOrder);
+    var box = $('#servicesGrid');
+    if (!items.length || !box) return;
+    box.innerHTML = items.map(function (s, i) {
+      var feats = String(s.features || '').split(/\r?\n/).filter(function (f) { return f.trim(); });
+      var tag = String(s.tag || '').toLowerCase();
+      var badge = tag === 'featured' ? 'Most loved' : (tag ? tag.charAt(0).toUpperCase() + tag.slice(1) : '');
+      var c = safeColor(s.color);
+      return '<article class="service reveal" data-delay="' + (i * 80) + '"' + (c ? ' style="--sc:' + c + '"' : '') + '>' +
+        '<span class="num">' + String(i + 1).padStart(2, '0') + '</span><i class="' + icon(s.icon, 'fa-briefcase') + ' s-icon"></i>' +
+        '<h3>' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p>' +
+        (feats.length ? '<ul>' + feats.map(function (f) { return '<li>' + esc(f.trim()) + '</li>'; }).join('') + '</ul>' : '') +
+        (badge ? '<span class="badge">' + esc(badge) + '</span>' : '') +
+      '</article>';
+    }).join('');
+    done(box);
+  }
 
-    /* =========================================================
-       RENDER SKILLS — replaces .skills-bars content
-       ========================================================= */
-    function renderSkills(skills) {
-        if (!skills || !skills.length) return;
-        var container = document.querySelector('.skills-bars');
-        if (!container) return;
+  /* ---------- Awards ---------- */
+  function renderAchievements(items) {
+    items = dedupe(visible(items), 'title').sort(byOrder);
+    var box = $('#awardsGrid');
+    if (!items.length || !box) return;
+    box.innerHTML = items.map(function (a, i) {
+      var c = safeColor(a.color);
+      return '<div class="award reveal" data-delay="' + ((i % 3) * 60) + '"' + (c ? ' style="--ac:' + c + '"' : '') + '>' +
+        '<i class="' + icon(a.icon, 'fa-trophy') + '"></i><span class="year">' + esc(a.year || '') + '</span>' +
+        '<h4>' + esc(a.title) + '</h4><p>' + esc(a.description || '') + '</p></div>';
+    }).join('');
+    done(box);
+  }
 
-        skills = dedupe(skills, 'name');
-        skills.sort(function (a, b) { return (parseInt(b.percent) || 0) - (parseInt(a.percent) || 0); });
+  /* ---------- What's new ---------- */
+  function relDate(d) {
+    var diff = (Date.now() - d.getTime()) / 86400000;
+    if (diff < 1) return 'Today';
+    if (diff < 7) return 'This week';
+    if (diff < 14) return 'Last week';
+    if (diff < 30) return Math.floor(diff / 7) + ' weeks ago';
+    if (diff < 60) return 'Last month';
+    if (diff < 365) return Math.floor(diff / 30) + ' months ago';
+    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  }
+  function renderWhatsNew(items) {
+    items = dedupe(items, 'title');
+    var box = $('#changelog');
+    if (!items.length || !box) return;
+    items.sort(function (a, b) { return new Date(b.date || 0) - new Date(a.date || 0); });
+    box.innerHTML = items.slice(0, 5).map(function (u) {
+      var tag = String(u.tag || 'UPDATE').toUpperCase();
+      var d = u.date ? new Date(u.date) : null;
+      var link = safeUrl(u.link);
+      var title = link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(u.title) + ' ↗</a>' : esc(u.title);
+      return '<li><span class="tag tag-' + esc(tag.toLowerCase()) + '">' + esc(tag) + '</span><div><h4>' + title + '</h4><p>' + esc(u.description || '') + '</p></div><time>' + (d && !isNaN(d) ? relDate(d) : '') + '</time></li>';
+    }).join('');
+  }
 
-        var heading = container.querySelector('.skills-heading');
-        var headingHtml = heading ? heading.outerHTML : '<h3 class="skills-heading">Technical proficiency</h3>';
+  /* ---------- Projects (merge with HTML cards) ---------- */
+  function platformOf(p) {
+    var t = (String(p.tech || '') + ' ' + String(p.category || '')).toLowerCase();
+    if (t.indexOf('shopify') !== -1) return 'shopify';
+    if (t.indexOf('wordpress') !== -1 || t.indexOf('woocommerce') !== -1) return 'wordpress';
+    return 'web';
+  }
+  var PLAT_LABEL = { shopify: 'Shopify', wordpress: 'WordPress', web: 'Web Design' };
+  function renderProjects(items) {
+    items = dedupe(items, 'title');
+    var grid = $('#projectsGrid');
+    if (!items.length || !grid) return;
 
-        var html = headingHtml + skills.map(function (s) {
-            var ic = getIconClass(s.icon || 'fa-code');
-            var p = parseInt(s.percent) || 50;
-            return '<div class="skill" data-percent="' + p + '">' +
-                '<div class="skill-top">' +
-                    '<span><i class="' + ic + '"></i> ' + esc(s.name) + '</span>' +
-                    '<span class="skill-pct">' + p + '%</span>' +
-                '</div>' +
-                '<div class="skill-bar"><span style="width:' + p + '%"></span></div>' +
-            '</div>';
-        }).join('');
+    items.forEach(function (p) {
+      var card = $$('.project', grid).filter(function (c) { return norm(c.getAttribute('data-title')) === norm(p.title); })[0];
+      var isNew = !card;
+      if (isNew) {
+        var cat = platformOf(p);
+        card = document.createElement('a');
+        card.className = 'project reveal';
+        card.setAttribute('data-title', p.title);
+        card.setAttribute('data-cat', cat);
+        card.target = '_blank';
+        card.rel = 'noopener';
+        card.innerHTML = '<div class="p-thumb"><span class="p-initial"></span><span class="p-domain"></span></div>' +
+          '<div class="p-body"><div class="p-meta"><span class="p-cat"></span><span class="p-plat">' + PLAT_LABEL[cat] + '</span></div>' +
+          '<h3><span class="p-title"></span> <i class="fa-solid fa-arrow-up-right-from-square"></i></h3><p class="p-desc"></p><div class="chips"></div></div>';
+        $('.p-initial', card).textContent = initials(p.title).toUpperCase();
+        $('.p-title', card).textContent = p.title;
+        grid.appendChild(card);
+      }
 
-        container.innerHTML = html;
-        /* Re-trigger any IntersectionObserver animations */
-        container.classList.add('reveal', 'visible');
-    }
+      var url = safeUrl(p.liveUrl);
+      if (url) { card.setAttribute('href', url); $('.p-domain', card).textContent = host(url); }
+      if (isNew && !url) $('.p-domain', card).style.display = 'none';
+      var c = safeColor(p.color);
+      if (c) card.style.setProperty('--c', c);
+      if (p.category) $('.p-cat', card).textContent = p.category;
+      if (p.description) $('.p-body p', card).textContent = p.description;
+      if (p.tech) {
+        $('.chips', card).innerHTML = String(p.tech).split(',').map(function (t) { return t.trim(); }).filter(Boolean)
+          .map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
+      }
+      var img = safeUrl(p.imageUrl);
+      if (img && /^https?:/i.test(img)) {
+        var thumb = $('.p-thumb', card), old = $('img', thumb);
+        if (old) old.remove();
+        var im = document.createElement('img');
+        im.src = img; im.alt = p.title; im.loading = 'lazy';
+        im.onerror = function () { im.remove(); };
+        thumb.insertBefore(im, thumb.firstChild);
+      }
+    });
 
-    /* Show freshly rendered .reveal cards (script.js only observes cards present at page load) */
-    function revealNew(container) {
-        container.querySelectorAll('.reveal').forEach(function (el) {
-            var delay = parseInt(el.getAttribute('data-delay'), 10) || 0;
-            setTimeout(function () { el.classList.add('in-view'); }, delay);
-        });
-    }
+    if (AH.updateFilterCounts) AH.updateFilterCounts();
+    var active = $('.filter.active');
+    if (AH.applyFilter && active) AH.applyFilter(active.getAttribute('data-filter'));
+    done(grid);
+  }
 
-    /* =========================================================
-       RENDER SERVICES — replaces .services-grid content
-       ========================================================= */
-    function renderServices(services) {
-        if (!services || !services.length) return;
-        var container = document.querySelector('.services-grid');
-        if (!container) return;
+  /* ---------- Testimonials ---------- */
+  function renderTestimonials(items) {
+    items = dedupe(items, 'message');
+    var box = $('#reviewsGrid');
+    if (!items.length || !box) return;
+    items.sort(function (a, b) { return (b.featured === true || b.featured === 'yes') - (a.featured === true || a.featured === 'yes'); });
+    box.innerHTML = items.map(function (t, i) {
+      var r = Math.max(1, Math.min(5, parseInt(t.rating, 10) || 5));
+      var feat = t.featured === true || String(t.featured).toLowerCase() === 'yes' || String(t.featured).toLowerCase() === 'true';
+      var sub = [t.role, t.company].filter(Boolean).join(', ');
+      var av = safeUrl(t.avatar);
+      var avatar = av && /^https?:/i.test(av) ? '<img class="av" src="' + esc(av) + '" alt="" loading="lazy" />' : '<span class="av">' + esc(initials(t.name).toUpperCase()) + '</span>';
+      return '<figure class="review reveal' + (feat ? ' featured' : '') + '" data-delay="' + ((i % 3) * 60) + '">' +
+        '<div class="stars" aria-label="' + r + ' out of 5">' + '★★★★★'.slice(0, r) + '</div>' +
+        '<blockquote>' + esc(String(t.message || '').replace(/\s+/g, ' ').trim()) + '</blockquote>' +
+        '<figcaption>' + avatar + '<div><b>' + esc(t.name) + '</b><small>' + esc(sub) + '</small></div></figcaption></figure>';
+    }).join('');
+    done(box);
+  }
 
-        services = services.filter(function (s) { return s.visible !== 'no'; });
-        services = dedupe(services, 'title');
-        services.sort(function (a, b) { return (parseInt(a.orderNum) || 99) - (parseInt(b.orderNum) || 99); });
+  /* ---------- Main ---------- */
+  function renderAll(data) {
+    var jobs = [
+      ['settings', function () { if (data.settings) applySettings(data.settings); }],
+      ['visibility', function () { if (data.visibility) applyVisibility(data.visibility); }],
+      ['skills', function () { renderSkills(data.skills); }],
+      ['services', function () { renderServices(data.services); }],
+      ['achievements', function () { renderAchievements(data.achievements); }],
+      ['whatsnew', function () { renderWhatsNew(data.whatsnew || data.updates); }],
+      ['projects', function () { renderProjects(data.projects); }],
+      ['testimonials', function () { renderTestimonials(data.testimonials); }]
+    ];
+    jobs.forEach(function (j) { try { j[1](); } catch (e) { console.warn('[portfolio] ' + j[0] + ':', e); } });
+  }
 
-        var html = services.map(function (s, i) {
-            var ic = getIconClass(s.icon || 'fa-briefcase');
-            var features = (s.features || '').split('\n').filter(function (f) { return f.trim(); });
-            var fhtml = features.length ? '<ul>' + features.map(function (f) { return '<li>' + esc(f.trim()) + '</li>'; }).join('') + '</ul>' : '';
-            var num = String(i + 1).padStart(2, '0');
-            var isFeatured = s.tag === 'featured' || s.tag === 'popular';
-            var badge = isFeatured ? '<span class="feature-badge">' + esc(s.tag === 'featured' ? 'Most loved' : s.tag.toUpperCase()) + '</span>' : '';
-            var cls = 'service-card reveal' + (isFeatured ? ' feature' : '');
-            return '<div class="' + cls + '" data-delay="' + (i * 100) + '" style="--service-color:' + esc(s.color || '#f9ca24') + ';">' +
-                '<div class="service-num">' + num + '</div>' +
-                '<i class="' + ic + ' service-icon"></i>' +
-                '<h3>' + esc(s.title) + '</h3>' +
-                '<p>' + esc(s.description) + '</p>' +
-                fhtml + badge +
-            '</div>';
-        }).join('');
+  function getCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY));
+      return c && Date.now() - c.t < CACHE_MS ? c.d : null;
+    } catch (e) { return null; }
+  }
+  function setCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} }
 
-        container.innerHTML = html;
-        revealNew(container);
-    }
+  function load() {
+    var cached = getCache();
+    if (cached) { renderAll(cached); return; }
+    fetch(API_URL + '?action=getAllData')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok !== false) { setCache(data); renderAll(data); }
+      })
+      .catch(function (err) { console.warn('[portfolio] Sheet not reachable, showing built-in content:', err && err.message); });
+  }
 
-    /* =========================================================
-       RENDER ACHIEVEMENTS — replaces .achievements-grid content
-       ========================================================= */
-    function renderAchievements(items) {
-        if (!items || !items.length) return;
-        var container = document.querySelector('.achievements-grid');
-        if (!container) return;
-
-        items = items.filter(function (a) { return a.visible !== 'no'; });
-        items = dedupe(items, 'title');
-        items.sort(function (a, b) { return (parseInt(a.orderNum) || 99) - (parseInt(b.orderNum) || 99); });
-
-        var html = items.map(function (a, i) {
-            var ic = getIconClass(a.icon || 'fa-trophy');
-            return '<div class="achievement-card reveal" data-delay="' + (i * 100) + '">' +
-                '<div class="ach-icon" style="--ach-color:' + esc(a.color || '#f9ca24') + ';">' +
-                    '<i class="' + ic + '"></i>' +
-                '</div>' +
-                '<div class="ach-content">' +
-                    '<span class="ach-year">' + esc(a.year || '2025') + '</span>' +
-                    '<h3>' + esc(a.title) + '</h3>' +
-                    '<p>' + esc(a.description || '') + '</p>' +
-                '</div>' +
-            '</div>';
-        }).join('');
-
-        container.innerHTML = html;
-        revealNew(container);
-    }
-
-    /* =========================================================
-       RENDER WHATSNEW — replaces .changelog-wrap content
-       ========================================================= */
-    function renderWhatsNew(items) {
-        if (!items || !items.length) return;
-        var container = document.querySelector('.changelog-wrap');
-        if (!container) return;
-
-        items = dedupe(items, 'title');
-        items.sort(function (a, b) { return new Date(b.date || 0) - new Date(a.date || 0); });
-
-        var html = items.map(function (u, i) {
-            var d = u.date ? new Date(u.date) : null;
-            var dateStr = d ? formatRelDate(d) : '';
-            var tagClass = (u.tag || 'UPDATE').toLowerCase();
-            var isLast = i === items.length - 1;
-            return '<div class="changelog-item">' +
-                '<div class="cl-marker">' +
-                    '<span class="cl-dot"></span>' +
-                    '<span class="cl-line' + (isLast ? ' last' : '') + '"></span>' +
-                '</div>' +
-                '<div class="cl-content">' +
-                    '<div class="cl-head">' +
-                        '<span class="cl-tag ' + esc(tagClass) + '">' + esc(u.tag || 'UPDATE') + '</span>' +
-                        '<span class="cl-date">' + esc(dateStr) + '</span>' +
-                    '</div>' +
-                    '<h3>' + esc(u.title) + '</h3>' +
-                    '<p>' + esc(u.description || '') + '</p>' +
-                '</div>' +
-            '</div>';
-        }).join('');
-
-        container.innerHTML = html;
-    }
-
-    function formatRelDate(d) {
-        var diff = (Date.now() - d.getTime()) / 1000;
-        if (diff < 86400) return 'Today';
-        if (diff < 86400 * 7) return 'This week';
-        if (diff < 86400 * 14) return 'Last week';
-        if (diff < 86400 * 30) return Math.floor(diff / 86400 / 7) + ' weeks ago';
-        if (diff < 86400 * 60) return 'Last month';
-        if (diff < 86400 * 365) return Math.floor(diff / 86400 / 30) + ' months ago';
-        return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-    }
-
-    /* =========================================================
-       RENDER PROJECTS — replaces .portfolio-grid or auto-finds
-       ========================================================= */
-    function renderProjects(projects) {
-        if (!projects || !projects.length) return;
-
-        var container = document.querySelector('.portfolio-grid') ||
-                        document.querySelector('#projectsContainer') ||
-                        document.querySelector('.projects-grid');
-
-        /* If no container found, try to find #portfolio section and inject */
-        if (!container) {
-            var portfolioSection = document.querySelector('#portfolio');
-            if (portfolioSection) {
-                /* Look for any direct child grid/wrap */
-                container = portfolioSection.querySelector('.portfolio-wrap, .portfolio-items, .grid');
-            }
-        }
-        if (!container) return;
-
-        projects = dedupe(projects, 'title');
-
-        var html = projects.map(function (p, i) {
-            return '<div class="portfolio-card reveal" data-delay="' + (i * 100) + '" style="--card-color:' + esc(p.color || '#f9ca24') + ';">' +
-                '<div class="portfolio-img-wrap">' +
-                    (p.imageUrl ?
-                        '<img src="' + esc(p.imageUrl) + '" alt="' + esc(p.title) + '" loading="lazy" />' :
-                        '<div class="portfolio-img-placeholder" style="background:' + esc(p.color || '#f9ca24') + '22;">' +
-                            '<i class="fa-solid fa-folder-open" style="color:' + esc(p.color || '#f9ca24') + ';"></i>' +
-                        '</div>') +
-                    '<div class="portfolio-overlay">' +
-                        (p.liveUrl ? '<a href="' + esc(p.liveUrl) + '" target="_blank" rel="noopener" class="portfolio-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Live</a>' : '') +
-                    '</div>' +
-                '</div>' +
-                '<div class="portfolio-info">' +
-                    '<span class="portfolio-category" style="color:' + esc(p.color || '#f9ca24') + ';">' + esc(p.category || 'Project') + '</span>' +
-                    '<h3>' + esc(p.title) + '</h3>' +
-                    '<p>' + esc(p.description || '') + '</p>' +
-                    (p.tech ? '<div class="portfolio-tech">' + p.tech.split(',').map(function (t) { return '<span>' + esc(t.trim()) + '</span>'; }).join('') + '</div>' : '') +
-                '</div>' +
-            '</div>';
-        }).join('');
-
-        container.innerHTML = html;
-    }
-
-    /* =========================================================
-       RENDER TESTIMONIALS
-       ========================================================= */
-    function renderTestimonials(items) {
-        if (!items || !items.length) return;
-
-        var container = document.querySelector('.testimonials-grid') ||
-                        document.querySelector('#testimonialsContainer') ||
-                        document.querySelector('.reviews-grid');
-
-        if (!container) {
-            var testiSection = document.querySelector('#testimonials');
-            if (testiSection) {
-                container = testiSection.querySelector('.testi-wrap, .testi-grid, .reviews');
-            }
-        }
-        if (!container) return;
-
-        items = dedupe(items, 'name');
-
-        var html = items.map(function (t, i) {
-            var stars = '';
-            var rating = parseInt(t.rating) || 5;
-            for (var j = 0; j < 5; j++) stars += j < rating ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
-            var initials = (t.name || '?').split(' ').map(function (n) { return n.charAt(0); }).slice(0, 2).join('').toUpperCase();
-            var feat = (t.featured === true || t.featured === 'yes') ? ' featured' : '';
-
-            return '<div class="testimonial-card reveal' + feat + '" data-delay="' + (i * 100) + '">' +
-                '<div class="testi-stars">' + stars + '</div>' +
-                '<p class="testi-text">"' + esc(t.message) + '"</p>' +
-                '<div class="testi-author">' +
-                    (t.avatar ?
-                        '<img src="' + esc(t.avatar) + '" alt="' + esc(t.name) + '" class="testi-avatar" />' :
-                        '<div class="testi-avatar-fallback">' + esc(initials) + '</div>') +
-                    '<div class="testi-info">' +
-                        '<h4>' + esc(t.name) + '</h4>' +
-                        '<p>' + esc(t.role || '') + (t.company ? ' · ' + esc(t.company) : '') + '</p>' +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-        }).join('');
-
-        container.innerHTML = html;
-    }
-
-    /* =========================================================
-       APPLY SETTINGS — update name, tagline, contact info
-       ========================================================= */
-    function applySettings(settings) {
-        if (!settings) return;
-
-        /* Hero name — finds <h1>I'M <span>Abdul Hanan</span></h1> */
-        if (settings.hero_name) {
-            document.querySelectorAll('.home h1 span, [data-hero-name]').forEach(function (el) {
-                el.textContent = settings.hero_name;
-            });
-            /* Update sidebar name too */
-            document.querySelectorAll('header .name, .user .name').forEach(function (el) {
-                el.textContent = settings.hero_name;
-            });
-        }
-
-        /* Hero tagline */
-        if (settings.hero_tagline) {
-            document.querySelectorAll('.home-tagline, [data-hero-tagline]').forEach(function (el) {
-                /* Preserve <em> styling: split on " & " */
-                var parts = settings.hero_tagline.split(/\s*&\s*/);
-                if (parts.length === 2) {
-                    el.innerHTML = esc(parts[0]) + ' <em>&amp;</em> ' + esc(parts[1]);
-                } else {
-                    el.textContent = settings.hero_tagline;
-                }
-            });
-        }
-
-        /* About counters */
-        if (settings.about_years) updateCounter('Years Experience', settings.about_years);
-        if (settings.about_projects) updateCounter('Projects Completed', settings.about_projects);
-        if (settings.about_clients) updateCounter('Happy Clients', settings.about_clients);
-        if (settings.about_satisfaction) updateCounter('Awards Won', settings.about_satisfaction);
-
-        /* Social links */
-        if (settings.social_github) updateSocialLink('github', settings.social_github);
-        if (settings.social_linkedin) updateSocialLink('linkedin', settings.social_linkedin);
-        if (settings.social_youtube) updateSocialLink('youtube', settings.social_youtube);
-        if (settings.social_twitter) updateSocialLink('twitter', settings.social_twitter);
-        if (settings.social_instagram) updateSocialLink('instagram', settings.social_instagram);
-        if (settings.social_facebook) updateSocialLink('facebook', settings.social_facebook);
-
-        /* WhatsApp links */
-        if (settings.contact_whatsapp) {
-            var wa = settings.contact_whatsapp.replace(/\D/g, '');
-            document.querySelectorAll('a[href*="wa.me"]').forEach(function (a) {
-                a.setAttribute('href', 'https://wa.me/' + wa);
-            });
-        }
-
-        /* Email links */
-        if (settings.contact_email) {
-            document.querySelectorAll('a[href^="mailto:"]').forEach(function (a) {
-                a.setAttribute('href', 'mailto:' + settings.contact_email);
-            });
-        }
-
-        /* Phone links */
-        if (settings.contact_phone) {
-            var phoneClean = settings.contact_phone.replace(/\s/g, '');
-            document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
-                a.setAttribute('href', 'tel:' + phoneClean);
-            });
-        }
-
-        /* Status bar / Available badge */
-        if (settings.contact_availability) {
-            var labels = {
-                available: 'Available for new projects',
-                busy: 'Currently busy — booking next month',
-                unavailable: 'Not accepting new projects'
-            };
-            var label = labels[settings.contact_availability] || 'Available';
-            document.querySelectorAll('#statusLabel, .home-badge span:last-child').forEach(function (el) {
-                el.textContent = label;
-            });
-        }
-    }
-
-    function updateCounter(label, value) {
-        document.querySelectorAll('.counter .box').forEach(function (box) {
-            var h3 = box.querySelector('h3');
-            if (h3 && h3.textContent.trim().toLowerCase() === label.toLowerCase()) {
-                var span = box.querySelector('span[data-count]');
-                if (span) {
-                    span.setAttribute('data-count', value);
-                    span.textContent = value;
-                }
-            }
-        });
-    }
-
-    function updateSocialLink(platform, url) {
-        document.querySelectorAll('a[href*="' + platform + '"]').forEach(function (a) {
-            a.setAttribute('href', url);
-        });
-    }
-
-    /* =========================================================
-       APPLY VISIBILITY — hide/show sections
-       ========================================================= */
-    function applyVisibility(visibility) {
-        if (!visibility) return;
-        Object.keys(visibility).forEach(function (key) {
-            var sectionId = key.replace('section_', '');
-            var el = document.getElementById(sectionId);
-            if (el) el.style.display = visibility[key] === 'off' ? 'none' : '';
-        });
-    }
-
-    /* =========================================================
-       MAIN RENDER
-       ========================================================= */
-    function renderAll(data) {
-        try { if (data.settings) applySettings(data.settings); } catch (e) { console.warn('settings:', e); }
-        try { if (data.visibility) applyVisibility(data.visibility); } catch (e) { console.warn('visibility:', e); }
-        try { if (data.skills) renderSkills(data.skills); } catch (e) { console.warn('skills:', e); }
-        try { if (data.services) renderServices(data.services); } catch (e) { console.warn('services:', e); }
-        try { if (data.achievements) renderAchievements(data.achievements); } catch (e) { console.warn('achievements:', e); }
-        try { if (data.whatsnew || data.updates) renderWhatsNew(data.whatsnew || data.updates); } catch (e) { console.warn('whatsnew:', e); }
-        try { if (data.projects) renderProjects(data.projects); } catch (e) { console.warn('projects:', e); }
-        try { if (data.testimonials) renderTestimonials(data.testimonials); } catch (e) { console.warn('testimonials:', e); }
-    }
-
-    function fetchData() {
-        fetch(API_URL + '?action=getAllData')
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                if (data && data.ok !== false) {
-                    setCache(data);
-                    renderAll(data);
-                }
-            })
-            .catch(function (err) {
-                console.warn('Portfolio data fetch failed (offline?):', err.message);
-            });
-    }
-
-    function trackVisit() {
-        try {
-            var ua = navigator.userAgent;
-            var device = /Mobile|Android|iPhone|iPad/.test(ua) ? 'mobile' : 'desktop';
-            var browser = /Edg/.test(ua) ? 'Edge' :
-                          /Chrome/.test(ua) ? 'Chrome' :
-                          /Firefox/.test(ua) ? 'Firefox' :
-                          /Safari/.test(ua) ? 'Safari' : 'Other';
-            var os = /Windows/.test(ua) ? 'Windows' :
-                     /Mac/.test(ua) ? 'Mac' :
-                     /Linux/.test(ua) ? 'Linux' :
-                     /Android/.test(ua) ? 'Android' :
-                     /iOS|iPhone|iPad/.test(ua) ? 'iOS' : 'Other';
-
-            var session = sessionStorage.getItem('visitor_session');
-            if (!session) {
-                session = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
-                sessionStorage.setItem('visitor_session', session);
-            }
-
-            var fd = new FormData();
-            fd.append('action', 'trackVisit');
-            fd.append('page', window.location.pathname);
-            fd.append('device', device);
-            fd.append('browser', browser);
-            fd.append('os', os);
-            fd.append('referrer', document.referrer || 'direct');
-            fd.append('session', session);
-
-            fetch(API_URL, { method: 'POST', body: fd }).catch(function () {});
-        } catch (e) {}
-    }
-
-    /* =========================================================
-       INIT
-       ========================================================= */
-    function init() {
-        var cached = getCache();
-        if (cached) {
-            /* Show cached data immediately for fast load */
-            renderAll(cached);
-            /* Then refresh in background */
-            setTimeout(fetchData, 2000);
-        } else {
-            fetchData();
-        }
-        trackVisit();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
-
-    /* Expose helper */
-    window.HananPortfolio = {
-        refresh: function () {
-            try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
-            fetchData();
-        },
-        version: '3.0'
-    };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
 })();
