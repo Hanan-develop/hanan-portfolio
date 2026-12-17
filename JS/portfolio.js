@@ -131,7 +131,7 @@
       var tag = String(s.tag || '').toLowerCase();
       var badge = tag === 'featured' ? 'Most loved' : (tag ? tag.charAt(0).toUpperCase() + tag.slice(1) : '');
       var c = safeColor(s.color);
-      return '<article class="service reveal" data-delay="' + (i * 80) + '"' + (c ? ' style="--sc:' + c + '"' : '') + '>' +
+      return '<article class="spot service reveal" data-delay="' + (i * 80) + '"' + (c ? ' style="--sc:' + c + '"' : '') + '>' +
         '<span class="num">' + String(i + 1).padStart(2, '0') + '</span><i class="' + icon(s.icon, 'fa-briefcase') + ' s-icon"></i>' +
         '<h3>' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p>' +
         (feats.length ? '<ul>' + feats.map(function (f) { return '<li>' + esc(f.trim()) + '</li>'; }).join('') + '</ul>' : '') +
@@ -148,7 +148,7 @@
     if (!items.length || !box) return;
     box.innerHTML = items.map(function (a, i) {
       var c = safeColor(a.color);
-      return '<div class="award reveal" data-delay="' + ((i % 3) * 60) + '"' + (c ? ' style="--ac:' + c + '"' : '') + '>' +
+      return '<div class="spot award reveal" data-delay="' + ((i % 3) * 60) + '"' + (c ? ' style="--ac:' + c + '"' : '') + '>' +
         '<i class="' + icon(a.icon, 'fa-trophy') + '"></i><span class="year">' + esc(a.year || '') + '</span>' +
         '<h4>' + esc(a.title) + '</h4><p>' + esc(a.description || '') + '</p></div>';
     }).join('');
@@ -199,7 +199,7 @@
       if (isNew) {
         var cat = platformOf(p);
         card = document.createElement('a');
-        card.className = 'project reveal';
+        card.className = 'spot project reveal';
         card.setAttribute('data-title', p.title);
         card.setAttribute('data-cat', cat);
         card.target = '_blank';
@@ -252,7 +252,7 @@
       var sub = [t.role, t.company].filter(Boolean).join(', ');
       var av = safeUrl(t.avatar);
       var avatar = av && /^https?:/i.test(av) ? '<img class="av" src="' + esc(av) + '" alt="" loading="lazy" />' : '<span class="av">' + esc(initials(t.name).toUpperCase()) + '</span>';
-      return '<figure class="review reveal' + (feat ? ' featured' : '') + '" data-delay="' + ((i % 3) * 60) + '">' +
+      return '<figure class="spot review reveal' + (feat ? ' featured' : '') + '" data-delay="' + ((i % 3) * 60) + '">' +
         '<div class="stars" aria-label="' + r + ' out of 5">' + '★★★★★'.slice(0, r) + '</div>' +
         '<blockquote>' + esc(String(t.message || '').replace(/\s+/g, ' ').trim()) + '</blockquote>' +
         '<figcaption>' + avatar + '<div><b>' + esc(t.name) + '</b><small>' + esc(sub) + '</small></div></figcaption></figure>';

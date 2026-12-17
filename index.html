@@ -66,25 +66,37 @@
   <main>
     <!-- ============ HERO ============ -->
     <section class="hero" id="home">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+        <span class="grid-bg"></span>
+      </div>
       <div class="container hero-grid">
         <div class="hero-main">
           <span class="pill reveal"><span class="led"></span><span class="status-text">Available for new projects</span></span>
           <h1 class="hero-title reveal" data-delay="80">
             Websites &amp; online stores,<br />
-            <em>built to perform.</em>
+            <em>built to <span class="rotator" aria-live="polite" data-words="perform.|convert.|load fast.|stand out.">perform.</span></em>
           </h1>
           <p class="hero-sub reveal" data-delay="160">
             I'm <strong data-set="hero_name">Abdul Hanan</strong> — <span data-set="hero_tagline">WordPress Developer &amp; Shopify Designer</span> from Lahore, Pakistan.
             I build responsive, fast and SEO-friendly websites with HTML, CSS, JavaScript, jQuery, Bootstrap, WordPress and Shopify.
           </p>
           <div class="hero-cta reveal" data-delay="240">
-            <a href="#contact" class="btn btn-dark" data-set-link="hero_cta_link"><span data-set="hero_cta_text">Hire Me</span> <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#contact" class="btn btn-dark magnetic" data-set-link="hero_cta_link"><span data-set="hero_cta_text">Hire Me</span> <i class="fa-solid fa-arrow-right"></i></a>
             <a href="#portfolio" class="btn btn-ghost">See my work</a>
             <a href="Abdul Hanan.pdf" target="_blank" class="btn-link"><i class="fa-solid fa-download"></i> Download CV</a>
           </div>
         </div>
 
         <aside class="hero-card reveal" data-delay="200">
+          <div class="hc-head">
+            <span class="hc-avatar"><span>AH</span></span>
+            <div>
+              <b data-set="hero_name">Abdul Hanan</b>
+              <small>WordPress &amp; Shopify Developer</small>
+            </div>
+            <span class="hc-open"><span class="led"></span> Open</span>
+          </div>
           <div class="hc-row">
             <span class="hc-label">Currently</span>
             <span class="hc-value"><i class="fa-brands fa-shopify"></i> Shopify Designer at CNC Electric Pakistan</span>
@@ -112,8 +124,8 @@
         <span class="brands-label">Trusted by</span>
         <div class="marquee">
           <div class="marquee-track">
-            <span>CNC Electric</span><span>C-Power</span><span>C-Solar</span><span>Cognitive Solutions</span><span>Haseen Wears</span><span>Agate Tours</span><span>Lub-Ex</span><span>Daily Glow Organic</span>
-            <span aria-hidden="true">CNC Electric</span><span aria-hidden="true">C-Power</span><span aria-hidden="true">C-Solar</span><span aria-hidden="true">Cognitive Solutions</span><span aria-hidden="true">Haseen Wears</span><span aria-hidden="true">Agate Tours</span><span aria-hidden="true">Lub-Ex</span><span aria-hidden="true">Daily Glow Organic</span>
+            <span class="brand-chip dark"><img src="img/logos/cnc-electric.png" alt="CNC Electric" loading="lazy" /></span><span class="brand-chip dark"><img src="img/logos/c-power.png" alt="C-Power" loading="lazy" /></span><span class="brand-chip"><img src="img/logos/c-solar.jpg" alt="C-Solar" loading="lazy" /></span><span class="brand-chip"><img src="img/logos/cognitive-solutions.png" alt="Cognitive Solutions" loading="lazy" /></span><span class="brand-chip"><img src="img/logos/haseen-wears.png" alt="Haseen Wears" loading="lazy" /></span><span class="brand-chip"><img src="img/logos/agate-tours.png" alt="Agate Tours" loading="lazy" /></span><span class="brand-chip"><img src="img/logos/lub-ex.webp" alt="Lub-Ex" loading="lazy" /></span><span class="brand-chip"><img src="img/logos/daily-glow.png" alt="Daily Glow Organic" loading="lazy" /></span>
+            <span class="brand-chip dark" aria-hidden="true"><img src="img/logos/cnc-electric.png" alt="" loading="lazy" /></span><span class="brand-chip dark" aria-hidden="true"><img src="img/logos/c-power.png" alt="" loading="lazy" /></span><span class="brand-chip" aria-hidden="true"><img src="img/logos/c-solar.jpg" alt="" loading="lazy" /></span><span class="brand-chip" aria-hidden="true"><img src="img/logos/cognitive-solutions.png" alt="" loading="lazy" /></span><span class="brand-chip" aria-hidden="true"><img src="img/logos/haseen-wears.png" alt="" loading="lazy" /></span><span class="brand-chip" aria-hidden="true"><img src="img/logos/agate-tours.png" alt="" loading="lazy" /></span><span class="brand-chip" aria-hidden="true"><img src="img/logos/lub-ex.webp" alt="" loading="lazy" /></span><span class="brand-chip" aria-hidden="true"><img src="img/logos/daily-glow.png" alt="" loading="lazy" /></span>
           </div>
         </div>
       </div>
@@ -180,18 +192,18 @@
           </div>
 
           <div class="tools reveal" data-delay="100">
-            <div class="tool"><i class="fa-brands fa-html5"></i>HTML5</div>
-            <div class="tool"><i class="fa-brands fa-css3-alt"></i>CSS3</div>
-            <div class="tool"><i class="fa-brands fa-js"></i>JavaScript</div>
-            <div class="tool"><i class="fa-solid fa-code"></i>jQuery</div>
-            <div class="tool"><i class="fa-brands fa-bootstrap"></i>Bootstrap</div>
-            <div class="tool"><i class="fa-brands fa-wordpress"></i>WordPress</div>
-            <div class="tool"><i class="fa-solid fa-cart-shopping"></i>WooCommerce</div>
-            <div class="tool"><i class="fa-brands fa-shopify"></i>Shopify / Liquid</div>
-            <div class="tool"><i class="fa-solid fa-layer-group"></i>Elementor</div>
-            <div class="tool"><i class="fa-brands fa-php"></i>PHP</div>
-            <div class="tool"><i class="fa-brands fa-git-alt"></i>Git &amp; GitHub</div>
-            <div class="tool"><i class="fa-solid fa-gauge-high"></i>Lighthouse</div>
+            <div class="tool spot"><i class="fa-brands fa-html5"></i>HTML5</div>
+            <div class="tool spot"><i class="fa-brands fa-css3-alt"></i>CSS3</div>
+            <div class="tool spot"><i class="fa-brands fa-js"></i>JavaScript</div>
+            <div class="tool spot"><i class="fa-solid fa-code"></i>jQuery</div>
+            <div class="tool spot"><i class="fa-brands fa-bootstrap"></i>Bootstrap</div>
+            <div class="tool spot"><i class="fa-brands fa-wordpress"></i>WordPress</div>
+            <div class="tool spot"><i class="fa-solid fa-cart-shopping"></i>WooCommerce</div>
+            <div class="tool spot"><i class="fa-brands fa-shopify"></i>Shopify / Liquid</div>
+            <div class="tool spot"><i class="fa-solid fa-layer-group"></i>Elementor</div>
+            <div class="tool spot"><i class="fa-brands fa-php"></i>PHP</div>
+            <div class="tool spot"><i class="fa-brands fa-git-alt"></i>Git &amp; GitHub</div>
+            <div class="tool spot"><i class="fa-solid fa-gauge-high"></i>Lighthouse</div>
           </div>
         </div>
       </div>
@@ -206,27 +218,27 @@
         </div>
 
         <div class="services" id="servicesGrid">
-          <article class="service reveal">
+          <article class="spot service reveal">
             <span class="num">01</span><i class="fa-brands fa-wordpress s-icon"></i>
             <h3>WordPress Development</h3>
             <p>Custom WordPress themes &amp; plugins tailored to your brand and built to scale.</p>
             <ul><li>Theme customization</li><li>Plugin integration</li><li>Elementor / WPBakery</li><li>Responsive design</li></ul>
           </article>
-          <article class="service reveal" data-delay="80">
+          <article class="spot service reveal" data-delay="80">
             <span class="num">02</span><i class="fa-solid fa-code s-icon"></i>
             <h3>Frontend Development</h3>
             <p>Pixel-perfect, responsive websites built with HTML, CSS, JS, jQuery, Bootstrap.</p>
             <ul><li>HTML / CSS / JS</li><li>jQuery &amp; Bootstrap</li><li>Mobile-first</li><li>Fast loading</li></ul>
             <span class="badge">Most loved</span>
           </article>
-          <article class="service reveal" data-delay="160">
+          <article class="spot service reveal" data-delay="160">
             <span class="num">03</span><i class="fa-brands fa-shopify s-icon"></i>
             <h3>Shopify Design</h3>
             <p>End-to-end Shopify store setup with conversion-focused design and Liquid theming.</p>
             <ul><li>Store setup</li><li>Theme customization</li><li>Liquid templating</li><li>Product management</li></ul>
             <span class="badge">Popular</span>
           </article>
-          <article class="service reveal" data-delay="240">
+          <article class="spot service reveal" data-delay="240">
             <span class="num">04</span><i class="fa-solid fa-magnifying-glass s-icon"></i>
             <h3>Basic SEO Setup</h3>
             <p>On-page SEO basics and Yoast plugin setup for WordPress sites.</p>
@@ -264,7 +276,7 @@
         </div>
 
         <div class="projects" id="projectsGrid">
-          <a class="project reveal" data-title="CNC Electric" data-cat="shopify" href="https://www.cncelectric.pk/" target="_blank" rel="noopener" style="--c:#d42b2b">
+          <a class="spot project featured reveal" data-title="CNC Electric" data-cat="shopify" href="https://www.cncelectric.pk/" target="_blank" rel="noopener" style="--c:#d42b2b">
             <div class="p-thumb has-logo dark"><img class="p-logo" src="img/logos/cnc-electric.png" alt="CNC Electric logo" loading="lazy" /><span class="p-domain">cncelectric.pk</span></div>
             <div class="p-body">
               <div class="p-meta"><span class="p-cat">E-Commerce</span><span class="p-plat">Shopify</span></div>
@@ -273,7 +285,7 @@
               <div class="chips"><span>Shopify</span><span>Liquid</span><span>JavaScript</span></div>
             </div>
           </a>
-          <a class="project reveal" data-title="C-Power" data-cat="shopify" href="https://c-power.pk/" target="_blank" rel="noopener" style="--c:#f06b2a" data-delay="60">
+          <a class="spot project reveal" data-title="C-Power" data-cat="shopify" href="https://c-power.pk/" target="_blank" rel="noopener" style="--c:#f06b2a" data-delay="60">
             <div class="p-thumb has-logo dark"><img class="p-logo" src="img/logos/c-power.png" alt="C-Power logo" loading="lazy" /><span class="p-domain">c-power.pk</span></div>
             <div class="p-body">
               <div class="p-meta"><span class="p-cat">Business</span><span class="p-plat">Shopify</span></div>
@@ -282,7 +294,7 @@
               <div class="chips"><span>Shopify</span><span>Liquid</span></div>
             </div>
           </a>
-          <a class="project reveal" data-title="Daily Glow Organic" data-cat="shopify" href="https://dailygloworganic.com/" target="_blank" rel="noopener" style="--c:#3a7d44" data-delay="120">
+          <a class="spot project reveal" data-title="Daily Glow Organic" data-cat="shopify" href="https://dailygloworganic.com/" target="_blank" rel="noopener" style="--c:#3a7d44" data-delay="120">
             <div class="p-thumb has-logo"><img class="p-logo" src="img/logos/daily-glow.png" alt="Daily Glow Organic logo" loading="lazy" /><span class="p-domain">dailygloworganic.com</span></div>
             <div class="p-body">
               <div class="p-meta"><span class="p-cat">E-Commerce</span><span class="p-plat">Shopify</span></div>
@@ -291,7 +303,7 @@
               <div class="chips"><span>Shopify</span><span>Liquid</span></div>
             </div>
           </a>
-          <a class="project reveal" data-title="Haseen Wears" data-cat="wordpress" href="https://haseenwears.com" target="_blank" rel="noopener" style="--c:#c08552">
+          <a class="spot project reveal" data-title="Haseen Wears" data-cat="wordpress" href="https://haseenwears.com" target="_blank" rel="noopener" style="--c:#c08552">
             <div class="p-thumb has-logo"><img class="p-logo" src="img/logos/haseen-wears.png" alt="Haseen Wears logo" loading="lazy" /><span class="p-domain">haseenwears.com</span></div>
             <div class="p-body">
               <div class="p-meta"><span class="p-cat">E-Commerce</span><span class="p-plat">WordPress</span></div>
@@ -300,7 +312,7 @@
               <div class="chips"><span>WordPress</span><span>WooCommerce</span><span>Woodmart</span></div>
             </div>
           </a>
-          <a class="project reveal" data-title="Lub-Ex" data-cat="wordpress" href="https://lub-ex.com/" target="_blank" rel="noopener" style="--c:#0b3d91" data-delay="60">
+          <a class="spot project reveal" data-title="Lub-Ex" data-cat="wordpress" href="https://lub-ex.com/" target="_blank" rel="noopener" style="--c:#0b3d91" data-delay="60">
             <div class="p-thumb has-logo"><img class="p-logo" src="img/logos/lub-ex.webp" alt="Lub-Ex logo" loading="lazy" /><span class="p-domain">lub-ex.com</span></div>
             <div class="p-body">
               <div class="p-meta"><span class="p-cat">E-Commerce</span><span class="p-plat">WordPress</span></div>
@@ -309,7 +321,7 @@
               <div class="chips"><span>WordPress</span><span>WooCommerce</span></div>
             </div>
           </a>
-          <a class="project reveal" data-title="Cognitive Solutions" data-cat="wordpress" href="https://cognitivesolutions.com.pk/" target="_blank" rel="noopener" style="--c:#00499e" data-delay="120">
+          <a class="spot project reveal" data-title="Cognitive Solutions" data-cat="wordpress" href="https://cognitivesolutions.com.pk/" target="_blank" rel="noopener" style="--c:#00499e" data-delay="120">
             <div class="p-thumb has-logo"><img class="p-logo" src="img/logos/cognitive-solutions.png" alt="Cognitive Solutions logo" loading="lazy" /><span class="p-domain">cognitivesolutions.com.pk</span></div>
             <div class="p-body">
               <div class="p-meta"><span class="p-cat">Corporate</span><span class="p-plat">WordPress</span></div>
@@ -318,7 +330,7 @@
               <div class="chips"><span>WordPress</span><span>HTML</span><span>CSS</span></div>
             </div>
           </a>
-          <a class="project reveal" data-title="Agate Tours" data-cat="wordpress" href="https://agatetours.com/" target="_blank" rel="noopener" style="--c:#1e3a5f">
+          <a class="spot project reveal" data-title="Agate Tours" data-cat="wordpress" href="https://agatetours.com/" target="_blank" rel="noopener" style="--c:#1e3a5f">
             <div class="p-thumb has-logo"><img class="p-logo" src="img/logos/agate-tours.png" alt="Agate Tours logo" loading="lazy" /><span class="p-domain">agatetours.com</span></div>
             <div class="p-body">
               <div class="p-meta"><span class="p-cat">Travel</span><span class="p-plat">WordPress</span></div>
@@ -327,7 +339,7 @@
               <div class="chips"><span>WordPress</span><span>Custom Theme</span></div>
             </div>
           </a>
-          <a class="project reveal" data-title="C-Solar" data-cat="web" href="https://c-solar.pk/" target="_blank" rel="noopener" style="--c:#d99a2b" data-delay="60">
+          <a class="spot project reveal" data-title="C-Solar" data-cat="web" href="https://c-solar.pk/" target="_blank" rel="noopener" style="--c:#d99a2b" data-delay="60">
             <div class="p-thumb has-logo"><img class="p-logo" src="img/logos/c-solar.jpg" alt="C-Solar logo" loading="lazy" /><span class="p-domain">c-solar.pk</span></div>
             <div class="p-body">
               <div class="p-meta"><span class="p-cat">Business</span><span class="p-plat">Web Design</span></div>
@@ -406,12 +418,12 @@
         </div>
 
         <div class="awards" id="awardsGrid">
-          <div class="award reveal"><i class="fa-solid fa-building"></i><span class="year">2025</span><h4>Joined CNC Electric Pakistan</h4><p>Promoted to Shopify Designer role, leading e-commerce projects.</p></div>
-          <div class="award reveal" data-delay="60"><i class="fa-solid fa-graduation-cap"></i><span class="year">2025</span><h4>BS Computer Science</h4><p>Enrolled at Virtual University of Pakistan, balancing work with academics.</p></div>
-          <div class="award reveal" data-delay="120"><i class="fa-solid fa-certificate"></i><span class="year">2025</span><h4>Frontend Developer Certified</h4><p>Completed advanced training at Al Khawarizmi Institute of Computer Science.</p></div>
-          <div class="award reveal"><i class="fa-brands fa-wordpress"></i><span class="year">2024</span><h4>WordPress Developer Certified</h4><p>Specialized training in theme/plugin development and performance optimization.</p></div>
-          <div class="award reveal" data-delay="60"><i class="fa-solid fa-medal"></i><span class="year">2025</span><h4>Multi-Brand Portfolio</h4><p>Delivered projects for 7+ brands, including CNC Electric, Haseen Wears, Lub-Ex and Daily Glow Organic.</p></div>
-          <div class="award reveal" data-delay="120"><i class="fa-solid fa-star"></i><span class="year">2025</span><h4>100% Client Satisfaction</h4><p>Maintained perfect 5-star feedback across all completed projects.</p></div>
+          <div class="spot award reveal"><i class="fa-solid fa-building"></i><span class="year">2025</span><h4>Joined CNC Electric Pakistan</h4><p>Promoted to Shopify Designer role, leading e-commerce projects.</p></div>
+          <div class="spot award reveal" data-delay="60"><i class="fa-solid fa-graduation-cap"></i><span class="year">2025</span><h4>BS Computer Science</h4><p>Enrolled at Virtual University of Pakistan, balancing work with academics.</p></div>
+          <div class="spot award reveal" data-delay="120"><i class="fa-solid fa-certificate"></i><span class="year">2025</span><h4>Frontend Developer Certified</h4><p>Completed advanced training at Al Khawarizmi Institute of Computer Science.</p></div>
+          <div class="spot award reveal"><i class="fa-brands fa-wordpress"></i><span class="year">2024</span><h4>WordPress Developer Certified</h4><p>Specialized training in theme/plugin development and performance optimization.</p></div>
+          <div class="spot award reveal" data-delay="60"><i class="fa-solid fa-medal"></i><span class="year">2025</span><h4>Multi-Brand Portfolio</h4><p>Delivered projects for 7+ brands, including CNC Electric, Haseen Wears, Lub-Ex and Daily Glow Organic.</p></div>
+          <div class="spot award reveal" data-delay="120"><i class="fa-solid fa-star"></i><span class="year">2025</span><h4>100% Client Satisfaction</h4><p>Maintained perfect 5-star feedback across all completed projects.</p></div>
         </div>
       </div>
     </section>
@@ -424,11 +436,11 @@
           <h2>What clients <em>say.</em></h2>
         </div>
         <div class="reviews" id="reviewsGrid">
-          <figure class="review featured reveal"><div class="stars">★★★★★</div><blockquote>Outstanding work on our Shopify store. Hanan delivered beyond expectations with custom features.</blockquote><figcaption><span class="av">AH</span><div><b>Awais Hassan</b><small>Director, CNC Electric Pakistan</small></div></figcaption></figure>
-          <figure class="review reveal" data-delay="60"><div class="stars">★★★★★</div><blockquote>Professional WordPress development with great attention to detail. Good work.</blockquote><figcaption><span class="av">HW</span><div><b>Haseen Wears Team</b><small>Client, Haseen Wears</small></div></figcaption></figure>
-          <figure class="review featured reveal" data-delay="120"><div class="stars">★★★★★</div><blockquote>Beautiful travel website that helped grow our bookings significantly.</blockquote><figcaption><span class="av">AT</span><div><b>Agate Tours</b><small>Client, Agate Tours</small></div></figcaption></figure>
-          <figure class="review reveal"><div class="stars">★★★★★</div><blockquote>Excellent technical skills and reliable delivery.</blockquote><figcaption><span class="av">CP</span><div><b>C-Power Team</b><small>Client, C-Power</small></div></figcaption></figure>
-          <figure class="review reveal" data-delay="60"><div class="stars">★★★★★</div><blockquote>Connected all our sub-brands beautifully through the parent website.</blockquote><figcaption><span class="av">CS</span><div><b>Cognitive Solutions</b><small>Client, Cognitive Solutions</small></div></figcaption></figure>
+          <figure class="spot review featured reveal"><div class="stars">★★★★★</div><blockquote>Outstanding work on our Shopify store. Hanan delivered beyond expectations with custom features.</blockquote><figcaption><span class="av">AH</span><div><b>Awais Hassan</b><small>Director, CNC Electric Pakistan</small></div></figcaption></figure>
+          <figure class="spot review reveal" data-delay="60"><div class="stars">★★★★★</div><blockquote>Professional WordPress development with great attention to detail. Good work.</blockquote><figcaption><span class="av">HW</span><div><b>Haseen Wears Team</b><small>Client, Haseen Wears</small></div></figcaption></figure>
+          <figure class="spot review featured reveal" data-delay="120"><div class="stars">★★★★★</div><blockquote>Beautiful travel website that helped grow our bookings significantly.</blockquote><figcaption><span class="av">AT</span><div><b>Agate Tours</b><small>Client, Agate Tours</small></div></figcaption></figure>
+          <figure class="spot review reveal"><div class="stars">★★★★★</div><blockquote>Excellent technical skills and reliable delivery.</blockquote><figcaption><span class="av">CP</span><div><b>C-Power Team</b><small>Client, C-Power</small></div></figcaption></figure>
+          <figure class="spot review reveal" data-delay="60"><div class="stars">★★★★★</div><blockquote>Connected all our sub-brands beautifully through the parent website.</blockquote><figcaption><span class="av">CS</span><div><b>Cognitive Solutions</b><small>Client, Cognitive Solutions</small></div></figcaption></figure>
         </div>
       </div>
     </section>
@@ -558,6 +570,11 @@
   </div>
 
   <div class="toast" id="toast" role="status"></div>
+
+  <a href="#home" class="to-top" id="toTop" aria-label="Back to top">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" class="ring-bg" /><circle cx="24" cy="24" r="21" class="ring" id="topRing" /></svg>
+    <i class="fa-solid fa-arrow-up"></i>
+  </a>
 
   <script src="JS/tracker.js"></script>
   <script src="JS/main.js"></script>

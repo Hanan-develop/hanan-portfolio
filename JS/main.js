@@ -89,6 +89,7 @@
 
   /* ---------- Project filters ---------- */
   AH.applyFilter = function (cat) {
+    var grid = $('#projectsGrid'); if (grid) grid.classList.toggle('filtered', cat !== 'all');
     $$('.filter').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-filter') === cat); });
     $$('#projectsGrid .project').forEach(function (p) {
       var show = cat === 'all' || p.getAttribute('data-cat') === cat;
@@ -214,6 +215,49 @@
       menuBtn.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
     });
     links.forEach(function (a) { a.addEventListener('click', function () { if (navLinks.classList.contains('open')) menuBtn.click(); }); });
+
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    /* Rotating word in hero title */
+    var rot = $('.rotator');
+    if (rot && !reduced) {
+      var words = (rot.getAttribute('data-words') || '').split('|').filter(Boolean), wi = 0;
+      if (words.length > 1) setInterval(function () {
+        rot.classList.add('out');
+        setTimeout(function () { wi = (wi + 1) % words.length; rot.textContent = words[wi]; rot.classList.remove('out'); }, 350);
+      }, 2600);
+    }
+
+    /* Cursor spotlight on cards (works for cards added later too) */
+    if (finePointer) {
+      document.addEventListener('pointermove', function (e) {
+        var card = e.target.closest && e.target.closest('.spot');
+        if (!card) return;
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }, { passive: true });
+
+      /* Magnetic primary buttons */
+      if (!reduced) $$('.magnetic').forEach(function (btn) {
+        btn.addEventListener('pointermove', function (e) {
+          var r = btn.getBoundingClientRect();
+          btn.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.18) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.3) + 'px)';
+        });
+        btn.addEventListener('pointerleave', function () { btn.style.transform = ''; });
+      });
+    }
+
+    /* Back-to-top ring */
+    var toTop = $('#toTop'), ring = $('#topRing');
+    function onTop() {
+      var h = document.documentElement.scrollHeight - window.innerHeight, p = h > 0 ? window.scrollY / h : 0;
+      toTop.classList.toggle('show', window.scrollY > 600);
+      ring.style.strokeDashoffset = 132 - 132 * p;
+    }
+    window.addEventListener('scroll', onTop, { passive: true });
+    onTop();
 
     /* Theme */
     $('#themeToggle').addEventListener('click', toggleTheme);
